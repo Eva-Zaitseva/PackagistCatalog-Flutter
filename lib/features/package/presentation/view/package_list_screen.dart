@@ -69,9 +69,9 @@ class PackageListScreen extends StatelessWidget {
                   PackageListFailure(:final query, :final exception) =>
                     LoadErrorView(
                       exception: exception,
-                      // Повторяем тот же запрос: и весь каталог, и поиск.
+                      // Повторяем тот же запрос, сразу показав индикатор.
                       onRetry: () =>
-                          context.read<PackageListCubit>().search(query),
+                          context.read<PackageListCubit>().retry(query),
                     ),
                 };
               },

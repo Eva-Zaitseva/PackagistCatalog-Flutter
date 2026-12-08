@@ -32,6 +32,7 @@
   "no_dependencies": "У этого пакета нет указанных зависимостей.",
   "open_package": "Открыть пакет",
   "package_not_found": "Не найден в каталоге",
+  "checking_dependency": "Проверяется…",
   "detail_not_found": "Пакет не найден в каталоге",
   "page_not_found": "Такой страницы нет",
   "retry": "Повторить",

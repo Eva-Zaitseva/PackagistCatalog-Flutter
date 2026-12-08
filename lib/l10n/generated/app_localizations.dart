@@ -170,6 +170,12 @@ abstract class AppLocalizations {
   /// **'Не найден в каталоге'**
   String get package_not_found;
 
+  /// No description provided for @checking_dependency.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверяется…'**
+  String get checking_dependency;
+
   /// No description provided for @detail_not_found.
   ///
   /// In ru, this message translates to:

@@ -19,6 +19,7 @@ class PackageDetailLoaded extends PackageDetailState {
   const PackageDetailLoaded({
     required this.package,
     required this.availableDependencies,
+    this.isCheckingDependencies = false,
   });
 
   final PhpPackage package;
@@ -26,6 +27,10 @@ class PackageDetailLoaded extends PackageDetailState {
   /// Зависимости, которые существуют в каталоге: по ним есть переход.
   /// Считает Bloc: это решение о данных, а не об отображении.
   final Set<String> availableDependencies;
+
+  /// Наличие зависимостей ещё проверяется: пока флаг поднят,
+  /// экран не подписывает их «не найден».
+  final bool isCheckingDependencies;
 }
 
 /// Пакета с таким именем нет.

@@ -32,6 +32,7 @@
   "no_dependencies": "This package has no listed dependencies.",
   "open_package": "Open package",
   "package_not_found": "Not found in the catalog",
+  "checking_dependency": "Checking…",
   "detail_not_found": "Package not found in the catalog",
   "page_not_found": "There is no such page",
   "retry": "Retry",

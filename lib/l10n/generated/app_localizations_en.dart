@@ -54,6 +54,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get package_not_found => 'Not found in the catalog';
 
   @override
+  String get checking_dependency => 'Checking…';
+
+  @override
   String get detail_not_found => 'Package not found in the catalog';
 
   @override

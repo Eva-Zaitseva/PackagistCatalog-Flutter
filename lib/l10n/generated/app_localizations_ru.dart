@@ -54,6 +54,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get package_not_found => 'Не найден в каталоге';
 
   @override
+  String get checking_dependency => 'Проверяется…';
+
+  @override
   String get detail_not_found => 'Пакет не найден в каталоге';
 
   @override

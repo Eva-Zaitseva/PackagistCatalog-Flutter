@@ -27,6 +27,10 @@ class PackageDetailBloc extends Bloc<PackageDetailEvent, PackageDetailState> {
     PackageDetailOpened event,
     Emitter<PackageDetailState> emit,
   ) async {
+    // Индикатор нужен и при повторе после ошибки: без него кажется,
+    // что кнопка «Повторить» не сработала.
+    emit(const PackageDetailLoading());
+
     final PhpPackage? package;
     try {
       package = await _repository.getByName(event.name);
@@ -45,15 +49,16 @@ class PackageDetailBloc extends Bloc<PackageDetailEvent, PackageDetailState> {
     emit(PackageDetailLoaded(
       package: package,
       availableDependencies: const {},
+      isCheckingDependencies: true,
     ));
 
     // Зависимости — связанные записи. Проверяем их существование
     // параллельно, а не циклом подряд. У каждой проверки своя ошибка:
     // упала — зависимость просто «не найдена», экран не валим.
+    // Отсекаем платформенные зависимости (`php`, `ext-*`): у них
+    // нет `/` в имени, а все настоящие пакеты его содержат.
     final candidates = package.require.keys
-        .where(
-          (name) => !name.startsWith('php') && !name.startsWith('ext-'),
-        )
+        .where((name) => name.contains('/'))
         .take(_maxExistenceChecks);
 
     final checks = candidates.map((name) async {

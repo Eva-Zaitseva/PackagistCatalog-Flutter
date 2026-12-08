@@ -60,6 +60,7 @@ class _PackageDetailView extends StatelessWidget {
             PackageDetailLoaded(
               :final package,
               :final availableDependencies,
+              :final isCheckingDependencies,
             ) =>
               _DetailView(
                 packageName: package.name,
@@ -69,6 +70,7 @@ class _PackageDetailView extends StatelessWidget {
                 stars: package.stars,
                 dependencies: package.require,
                 availableDependencies: availableDependencies,
+                isCheckingDependencies: isCheckingDependencies,
               ),
           };
         },
@@ -86,6 +88,7 @@ class _DetailView extends StatelessWidget {
     required this.stars,
     required this.dependencies,
     required this.availableDependencies,
+    required this.isCheckingDependencies,
   });
 
   final String packageName;
@@ -95,6 +98,7 @@ class _DetailView extends StatelessWidget {
   final int stars;
   final Map<String, String> dependencies;
   final Set<String> availableDependencies;
+  final bool isCheckingDependencies;
 
   @override
   Widget build(BuildContext context) {
@@ -145,6 +149,7 @@ class _DetailView extends StatelessWidget {
                 name: entry.key,
                 version: entry.value,
                 isAvailable: availableDependencies.contains(entry.key),
+                isChecking: isCheckingDependencies,
                 onOpenTap: () {
                   final path =
                       '/package/${Uri.encodeComponent(entry.key)}';
