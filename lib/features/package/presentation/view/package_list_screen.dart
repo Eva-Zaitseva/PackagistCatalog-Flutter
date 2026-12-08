@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../common/localization/locale_cubit.dart';
 import '../../../../common/theme/theme_cubit.dart';
+import '../../../../common/widgets/load_error_view.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../domain/php_package.dart';
 import '../bloc/package_list_cubit.dart';
@@ -29,38 +32,73 @@ class PackageListScreen extends StatelessWidget {
           _LanguageMenu(),
         ],
       ),
-      body: BlocBuilder<PackageListCubit, PackageListState>(
-        builder: (context, state) {
-          return switch (state) {
-            PackageListLoading() =>
-              const Center(child: CircularProgressIndicator()),
-            PackageListLoaded(:final query, :final packages) => _CatalogBody(
-                query: query,
-                packages: packages,
-              ),
-            PackageListNotFound(:final query) => _CatalogBody(
-                query: query,
-                packages: const [],
-              ),
-          };
-        },
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Поле поиска живёт вне switch по состояниям: пока идёт
+          // загрузка или пришла ошибка, поле не пересоздаётся
+          // и фокус не теряется.
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+            child: BlocBuilder<PackageListCubit, PackageListState>(
+              builder: (context, state) {
+                final query = switch (state) {
+                  PackageListLoading(:final query) => query,
+                  PackageListLoaded(:final query) => query,
+                  PackageListNotFound(:final query) => query,
+                  PackageListFailure(:final query) => query,
+                };
+                return _SearchField(query: query);
+              },
+            ),
+          ),
+          Expanded(
+            child: BlocBuilder<PackageListCubit, PackageListState>(
+              builder: (context, state) {
+                return switch (state) {
+                  PackageListLoading() =>
+                    const Center(child: CircularProgressIndicator()),
+                  PackageListLoaded() => _CatalogBody(
+                      packages: state.packages,
+                      total: state.total,
+                      hasMore: state.hasMore,
+                      isLoadingMore: state.isLoadingMore,
+                      loadMoreFailed: state.loadMoreFailed,
+                    ),
+                  PackageListNotFound(:final query) => _NotFoundView(query: query),
+                  PackageListFailure(:final query, :final exception) =>
+                    LoadErrorView(
+                      exception: exception,
+                      // Повторяем тот же запрос, сразу показав индикатор.
+                      onRetry: () =>
+                          context.read<PackageListCubit>().retry(query),
+                    ),
+                };
+              },
+            ),
+          ),
+        ],
       ),
     );
   }
 }
 
-/// Поле поиска и содержимое каталога: список или «ничего не найдено».
-///
-/// Один виджет для Loaded и NotFound, чтобы поле поиска
-/// не пересоздавалось при смене состояния — фокус не теряется.
+/// Список пакетов с пагинацией: к концу списка подгружается
+/// следующая страница.
 class _CatalogBody extends StatelessWidget {
   const _CatalogBody({
-    required this.query,
     required this.packages,
+    required this.total,
+    required this.hasMore,
+    required this.isLoadingMore,
+    required this.loadMoreFailed,
   });
 
-  final String query;
   final List<PhpPackage> packages;
+  final int total;
+  final bool hasMore;
+  final bool isLoadingMore;
+  final bool loadMoreFailed;
 
   @override
   Widget build(BuildContext context) {
@@ -70,25 +108,20 @@ class _CatalogBody extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-          child: _SearchField(query: query),
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+          child: Text(
+            l10n.package_count(total),
+            style: Theme.of(context).textTheme.titleSmall,
+          ),
         ),
-        if (packages.isEmpty)
-          Expanded(
-            child: _NotFoundView(query: query),
-          )
-        else ...[
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-            child: Text(
-              l10n.package_count(packages.length),
-              style: Theme.of(context).textTheme.titleSmall,
-            ),
+        Expanded(
+          child: _PackageListView(
+            packages: packages,
+            hasMore: hasMore,
+            isLoadingMore: isLoadingMore,
+            loadMoreFailed: loadMoreFailed,
           ),
-          Expanded(
-            child: _PackageListView(packages: packages),
-          ),
-        ],
+        ),
       ],
     );
   }
@@ -106,7 +139,26 @@ class _SearchField extends StatefulWidget {
 }
 
 class _SearchFieldState extends State<_SearchField> {
+  /// Пауза после последней буквы: уходит один запрос, а не на каждую.
+  static const _debounceDelay = Duration(milliseconds: 400);
+
   late final TextEditingController _controller;
+  Timer? _debounceTimer;
+
+  /// Поиск с задержкой: пока пользователь печатает, запросы не летят.
+  void _searchLater(String value) {
+    _debounceTimer?.cancel();
+    _debounceTimer = Timer(_debounceDelay, () {
+      if (!mounted) return;
+      context.read<PackageListCubit>().search(value);
+    });
+  }
+
+  /// Поиск сразу: Enter или кнопка сброса.
+  void _searchNow(String value) {
+    _debounceTimer?.cancel();
+    context.read<PackageListCubit>().search(value);
+  }
 
   @override
   void initState() {
@@ -126,6 +178,7 @@ class _SearchFieldState extends State<_SearchField> {
 
   @override
   void dispose() {
+    _debounceTimer?.cancel();
     _controller.dispose();
     super.dispose();
   }
@@ -138,9 +191,9 @@ class _SearchFieldState extends State<_SearchField> {
       controller: _controller,
       onChanged: (value) {
         setState(() {}); // прячет/показывает кнопку сброса
-        context.read<PackageListCubit>().search(value);
+        _searchLater(value);
       },
-      onSubmitted: (value) => context.read<PackageListCubit>().search(value),
+      onSubmitted: _searchNow,
       decoration: InputDecoration(
         labelText: l10n.search_packages,
         hintText: l10n.search_hint,
@@ -153,7 +206,7 @@ class _SearchFieldState extends State<_SearchField> {
                   // Сбрасываем и поле, и запрос: иначе список очистится,
                   // а текст в поле останется.
                   _controller.clear();
-                  context.read<PackageListCubit>().search('');
+                  _searchNow('');
                   setState(() {});
                 },
               ),
@@ -162,35 +215,130 @@ class _SearchFieldState extends State<_SearchField> {
         ),
       ),
       maxLines: 1,
-    );  }
+    );
+  }
 }
 
-/// Список пакетов.
+/// Список пакетов с пагинацией: к концу списка подгружается
+/// следующая страница.
 class _PackageListView extends StatelessWidget {
-  const _PackageListView({required this.packages});
+  const _PackageListView({
+    required this.packages,
+    required this.hasMore,
+    required this.isLoadingMore,
+    required this.loadMoreFailed,
+  });
 
   final List<PhpPackage> packages;
+  final bool hasMore;
+  final bool isLoadingMore;
+  final bool loadMoreFailed;
 
   @override
   Widget build(BuildContext context) {
-    return ListView.separated(
-      // PageStorageKey сохраняет позицию прокрутки, даже если
-      // дерево списка пересоздаётся.
-      key: const PageStorageKey('package-list'),
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-      itemCount: packages.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 10),
-      itemBuilder: (context, index) {
-        final package = packages[index];
-        return PackageCard(
-          package: package,
-          // Имя содержит '/', в пути оно идёт закодированным.
-          onTap: () {
-            context.push('/package/${Uri.encodeComponent(package.name)}');
-          },
-        );
+    final l10n = AppLocalizations.of(context)!;
+
+    // Последний элемент — футер пагинации.
+    final itemCount = packages.length + (hasMore ? 1 : 0);
+
+    return NotificationListener<ScrollNotification>(
+      onNotification: (notification) {
+        // Докрутил почти до конца — просим следующую страницу.
+        // Повторные вызовы не страшны: Cubit игнорирует лишние.
+        if (notification.metrics.pixels >=
+            notification.metrics.maxScrollExtent - 200) {
+          context.read<PackageListCubit>().loadMore();
+        }
+        return false;
       },
+      child: ListView.separated(
+        // PageStorageKey сохраняет позицию прокрутки, даже если
+        // дерево списка пересоздаётся.
+        key: const PageStorageKey('package-list'),
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+        itemCount: itemCount,
+        separatorBuilder: (_, _) => const SizedBox(height: 10),
+        itemBuilder: (context, index) {
+          if (index >= packages.length) {
+            return _LoadMoreFooter(
+              isLoadingMore: isLoadingMore,
+              loadMoreFailed: loadMoreFailed,
+              failedText: l10n.load_more_failed,
+              retryText: l10n.retry,
+            );
+          }
+
+          final package = packages[index];
+          return PackageCard(
+            package: package,
+            // Имя содержит '/', в пути оно идёт закодированным.
+            onTap: () {
+              context.push('/package/${Uri.encodeComponent(package.name)}');
+            },
+          );
+        },
+      ),
     );
+  }
+}
+
+/// Футер пагинации: индикатор догрузки или «Повторить» после обрыва.
+class _LoadMoreFooter extends StatelessWidget {
+  const _LoadMoreFooter({
+    required this.isLoadingMore,
+    required this.loadMoreFailed,
+    required this.failedText,
+    required this.retryText,
+  });
+
+  final bool isLoadingMore;
+  final bool loadMoreFailed;
+  final String failedText;
+  final String retryText;
+
+  @override
+  Widget build(BuildContext context) {
+    if (isLoadingMore) {
+      return const Center(
+        child: Padding(
+          padding: EdgeInsets.all(12),
+          child: SizedBox(
+            width: 24,
+            height: 24,
+            child: CircularProgressIndicator(strokeWidth: 3),
+          ),
+        ),
+      );
+    }
+
+    if (loadMoreFailed) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(8),
+          child: Column(
+            children: [
+              Text(
+                failedText,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+              ),
+              const SizedBox(height: 4),
+              // Грузится та же страница: сдвигать нумерацию нельзя,
+              // иначе часть списка пропустится.
+              TextButton.icon(
+                onPressed: () => context.read<PackageListCubit>().loadMore(),
+                icon: const Icon(Icons.refresh, size: 18),
+                label: Text(retryText),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    // Есть ещё страницы, но догрузка ещё не началась.
+    return const SizedBox(height: 8);
   }
 }
 
