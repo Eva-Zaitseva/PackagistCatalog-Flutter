@@ -11,7 +11,7 @@ extension PackageSummaryDtoMapper on PackageSummaryDto {
         description: description,
         // В краткой выдаче поиска версии нет.
         version: '',
-        downloads: compactCount(downloads),
+        downloads: downloads,
         stars: favers,
       );
 }
@@ -21,15 +21,12 @@ extension PackageDetailResponseDtoMapper on PackageDetailResponseDto {
   ///
   /// Версии приходят от последней к ранней, но первой может стоять
   /// пререлиз (например `v8.2.0-BETA2`) — тогда берём первый релиз.
-  /// Счётчики в метаданных не хранятся, поэтому приходят отдельным
-  /// аргументом из выдачи поиска.
-  PhpPackage toModel(String name, {PackageSummaryDto? summary}) {
-    final versionsList = this.versions.values.expand((list) => list).toList();
+  PhpPackage toModel(String name) {
+    final versionsList = package.versions.values.toList();
 
-    // Ответ p2 minified (`minified: composer/2.0`): в старых версиях
-    // Packagist опускает поля, совпадающие с более новой версией.
-    // Разворачиваем наследование: absent-поля достаются от соседа
-    // сверху (он новее).
+    // Ответ может быть minified (`composer/2.0`): в старых версиях
+    // опущены поля, совпадающие с более новой версией. Разворачиваем
+    // наследование: absent-поля достаются от соседа сверху (он новее).
     final versions = <PackageVersionDto>[];
     var carry = const PackageVersionDto();
     for (final version in versionsList) {
@@ -53,8 +50,8 @@ extension PackageDetailResponseDtoMapper on PackageDetailResponseDto {
       name: name,
       description: latest.description ?? '',
       version: latest.version ?? '',
-      downloads: compactCount(summary?.downloads ?? 0),
-      stars: summary?.favers ?? 0,
+      downloads: package.downloads,
+      stars: package.favers,
       require: latest.require ?? const {},
     );
   }
@@ -64,24 +61,4 @@ extension PackageDetailResponseDtoMapper on PackageDetailResponseDto {
 bool _isStable(String? version) {
   if (version == null) return false;
   return !version.contains('-') && !version.contains('dev');
-}
-
-/// Компактная запись больших чисел: 1265544714 → `1.3B`.
-String compactCount(int count) {
-  if (count >= 1000000000) {
-    return '${_trimZero((count / 1000000000).toStringAsFixed(1))}B';
-  }
-  if (count >= 1000000) {
-    return '${_trimZero((count / 1000000).toStringAsFixed(1))}M';
-  }
-  if (count >= 1000) {
-    return '${_trimZero((count / 1000).toStringAsFixed(1))}K';
-  }
-  return '$count';
-}
-
-/// `1.0` → `1`, чтобы счётчик читался как в ЛР2: `1B`, а не `1.0B`.
-String _trimZero(String value) {
-  if (value.endsWith('.0')) return value.substring(0, value.length - 2);
-  return value;
 }

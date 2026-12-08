@@ -18,7 +18,7 @@ class PackageApi {
   /// Поиск пакетов: `GET packagist.org/search.json?q=...&page=N`.
   Future<PackageSearchResponseDto> search(String query, {int page = 1}) async {
     final response = await _dio.get<String>(
-      '${PackagistHosts.search}/search.json',
+      '${PackagistHosts.base}/search.json',
       queryParameters: {
         'q': query,
         if (page > 1) 'page': page,
@@ -30,13 +30,15 @@ class PackageApi {
     );
   }
 
-  /// Метаданные пакета: `GET repo.packagist.org/p2/{name}.json`.
+  /// Метаданные пакета: `GET packagist.org/packages/{name}.json`.
   ///
-  /// Слэш в имени (`laravel/framework`) не кодируется: именно так
-  /// Packagist хранит и отдаёт путь к метаданным.
+  /// В отличие от `repo.packagist.org/p2`, этот адрес отдаёт
+  /// `Access-Control-Allow-Origin`, поэтому деталь открывается в браузере
+  /// без отключения проверки CORS. Слэш в имени (`laravel/framework`)
+  /// не кодируется: Packagist хранит и отдаёт путь именно так.
   Future<PackageDetailResponseDto> package(String name) async {
     final response = await _dio.get<String>(
-      '${PackagistHosts.metadata}/p2/$name.json',
+      '${PackagistHosts.base}/packages/$name.json',
       options: Options(responseType: ResponseType.plain),
     );
     return PackageDetailResponseDto.fromJson(

@@ -36,7 +36,6 @@ class PackageDetailBloc extends Bloc<PackageDetailEvent, PackageDetailState> {
       return;
     }
     if (isClosed) return;
-
     if (package == null) {
       emit(PackageDetailNotFound(event.name));
       return;

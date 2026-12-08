@@ -2,18 +2,48 @@ import 'package:json_annotation/json_annotation.dart';
 
 part 'package_detail_dto.g.dart';
 
-/// Ответ `p2/{name}.json`: все версии пакета.
+/// Ответ `packages/{name}.json`: данные пакета и все его версии.
 @JsonSerializable(createToJson: false)
 class PackageDetailResponseDto {
-  const PackageDetailResponseDto({required this.versions});
+  const PackageDetailResponseDto({required this.package});
 
   factory PackageDetailResponseDto.fromJson(Map<String, dynamic> json) =>
       _$PackageDetailResponseDtoFromJson(json);
 
-  /// Версии пакета: ключ — полное имя, значение — список версий
-  /// от последней к ранним (по времени публикации).
-  @JsonKey(name: 'packages')
-  final Map<String, List<PackageVersionDto>> versions;
+  @JsonKey(name: 'package')
+  final PackageDetailDto package;
+}
+
+/// Пакет целиком: счётчики и версии.
+@JsonSerializable(createToJson: false)
+class PackageDetailDto {
+  const PackageDetailDto({
+    this.downloads = 0,
+    this.favers = 0,
+    this.versions = const {},
+  });
+
+  factory PackageDetailDto.fromJson(Map<String, dynamic> json) =>
+      _$PackageDetailDtoFromJson(json);
+
+  /// Загрузки за всё время. В ответе это объект `{total, monthly, daily}`,
+  /// наверх нужно только общее число.
+  @JsonKey(readValue: _readDownloadsTotal)
+  final int downloads;
+
+  /// «Звёзды» пакета на GitHub.
+  final int favers;
+
+  /// Версии пакета: ключ — строка версии, значение — её данные.
+  final Map<String, PackageVersionDto> versions;
+}
+
+/// Достаёт `downloads.total` из ответа.
+int _readDownloadsTotal(Map<dynamic, dynamic> json, String key) {
+  final value = json['downloads'];
+  if (value is Map) return (value['total'] as num?)?.toInt() ?? 0;
+  if (value is num) return value.toInt();
+  return 0;
 }
 
 /// Одна версия пакета.

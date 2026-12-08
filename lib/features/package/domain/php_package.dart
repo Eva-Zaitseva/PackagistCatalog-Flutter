@@ -23,8 +23,9 @@ class PhpPackage {
   /// В краткой выдаче поиска версии нет — здесь пустая строка.
   final String version;
 
-  /// Количество загрузок в компактной записи, например `350M`.
-  final String downloads;
+  /// Количество загрузок числом. Компактную запись (`1.3B`)
+  /// для экрана делает presentation.
+  final int downloads;
 
   /// Количество звёзд на GitHub.
   final int stars;

@@ -4,7 +4,6 @@ import '../domain/package_page.dart';
 import '../domain/php_package.dart';
 import 'data_sources/i_package_data_source.dart';
 import 'dto/package_detail_dto.dart';
-import 'dto/package_search_dto.dart';
 import 'mappers/package_mapper.dart';
 
 /// Каталог PHP-пакетов из сети Packagist.
@@ -33,34 +32,12 @@ class PackageRepository implements IPackageRepository {
 
   @override
   Future<PhpPackage?> getByName(String name) async {
-    // Метаданные пакета и его счётчики лежат в разных ответах:
-    // версии на repo.packagist.org, счётчики в выдаче поиска.
-    // Оба запроса отправляем параллельно.
-    final results = await Future.wait<Object?>([
-      () async {
-        try {
-          return await _dataSource.getPackage(name);
-        } on LoadClientException catch (exception) {
-          // 404 — это «пакета нет», а не ошибка загрузки.
-          if (exception.statusCode == 404) return null;
-          rethrow;
-        }
-      }(),
-      () async {
-        try {
-          return await _dataSource.search(name);
-        } on LoadException {
-          // Счётчики не критичны: без них пакет всё равно показываем.
-          return null;
-        }
-      }(),
-    ]);
+    // Ответ детали содержит и версии с require, и счётчики
+    // (загрузки, звёзды), поэтому второй запрос не нужен.
+    final PackageDetailResponseDto? dto = await _loadDetail(name);
+    if (dto == null) return null;
 
-    final detail = results[0] as PackageDetailResponseDto?;
-    if (detail == null) return null;
-
-    final summary = _exactMatch(results[1] as PackageSearchResponseDto?, name);
-    return detail.toModel(name, summary: summary);
+    return dto.toModel(name);
   }
 
   @override
@@ -69,15 +46,16 @@ class PackageRepository implements IPackageRepository {
     return dto.results.any((item) => item.name == name);
   }
 
-  /// Ищет пакет в выдаче по точному совпадению имени.
-  static PackageSummaryDto? _exactMatch(
-    PackageSearchResponseDto? results,
-    String name,
-  ) {
-    if (results == null) return null;
-    for (final item in results.results) {
-      if (item.name == name) return item;
+  /// Метаданные пакета; `null`, если пакета нет (404).
+  Future<PackageDetailResponseDto?> _loadDetail(String name) async {
+    try {
+      final PackageDetailResponseDto dto =
+          await _dataSource.getPackage(name);
+      return dto;
+    } on LoadClientException catch (exception) {
+      // 404 — это «пакета нет», а не ошибка загрузки.
+      if (exception.statusCode == 404) return null;
+      rethrow;
     }
-    return null;
   }
 }

@@ -4,8 +4,8 @@ import '../../../../../l10n/generated/app_localizations.dart';
 
 /// Карточка зависимости в списке `require`.
 ///
-/// Если зависимость есть в тестовом каталоге — кнопка перехода,
-/// иначе подпись «нет в тестовом каталоге».
+/// Если зависимость есть в каталоге — кнопка перехода,
+/// иначе подпись «нет в каталоге».
 class DependencyCard extends StatelessWidget {
   const DependencyCard({
     super.key,

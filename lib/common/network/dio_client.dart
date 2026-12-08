@@ -1,15 +1,16 @@
 import 'package:dio/dio.dart';
 
-/// Адреса хостов Packagist.
+/// Адрес API Packagist.
 ///
-/// Единственное место в приложении, где они заданы: поиск и метаданные
-/// лежат на разных хостах, но менять адреса нужно только здесь.
+/// Единственное место в приложении, где он задан: и поиск, и метаданные
+/// пакета живут на `packagist.org`, поэтому менять адрес нужно только здесь.
 abstract final class PackagistHosts {
-  /// Поиск и каталог: `https://packagist.org/search.json`.
-  static const search = 'https://packagist.org';
-
-  /// Метаданные пакета: `https://repo.packagist.org/p2/{name}.json`.
-  static const metadata = 'https://repo.packagist.org';
+  /// Каталог и метаданные: `https://packagist.org`.
+  ///
+  /// Деталь берётся из `/packages/{name}.json`, а не из `repo.packagist.org`:
+  /// только `packagist.org` отдаёт `Access-Control-Allow-Origin`, поэтому
+  /// в браузере работают и список, и деталь без флага `--disable-web-security`.
+  static const base = 'https://packagist.org';
 }
 
 /// Debug-режим без зависимости от flutter/foundation: тот же признак,

@@ -8,6 +8,7 @@ import '../../domain/i_package_repository.dart';
 import '../bloc/package_detail_bloc.dart';
 import '../bloc/package_detail_event.dart';
 import '../bloc/package_detail_state.dart';
+import '../utils/count_format.dart';
 import 'widgets/dependency_card.dart';
 
 /// Экран пакета: описание, счётчики и зависимости.
@@ -90,7 +91,7 @@ class _DetailView extends StatelessWidget {
   final String packageName;
   final String description;
   final String version;
-  final String downloads;
+  final int downloads;
   final int stars;
   final Map<String, String> dependencies;
   final Set<String> availableDependencies;
@@ -119,7 +120,10 @@ class _DetailView extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _FactRow(icon: Icons.tag, text: l10n.version(version)),
-                _FactRow(icon: Icons.download_outlined, text: l10n.downloads(downloads)),
+                _FactRow(
+                  icon: Icons.download_outlined,
+                  text: l10n.downloads(compactCount(downloads)),
+                ),
                 _FactRow(icon: Icons.star_border, text: l10n.stars(stars)),
               ],
             ),
