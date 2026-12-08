@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../common/widgets/load_error_view.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+import '../../domain/i_package_repository.dart';
 import '../bloc/package_detail_bloc.dart';
 import '../bloc/package_detail_event.dart';
 import '../bloc/package_detail_state.dart';
@@ -11,10 +12,28 @@ import 'widgets/dependency_card.dart';
 
 /// Экран пакета: описание, счётчики и зависимости.
 ///
+/// Создаёт свой Bloc самостоятельно; роутер только передаёт имя пакета.
 /// Связанную запись открываем через `push`, чтобы «назад»
 /// возвращало по одному экрану.
 class PackageDetailScreen extends StatelessWidget {
-  const PackageDetailScreen({super.key});
+  const PackageDetailScreen({super.key, required this.name});
+
+  /// Полное имя пакета `vendor/project`.
+  final String name;
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider<PackageDetailBloc>(
+      create: (context) =>
+          PackageDetailBloc(context.read<IPackageRepository>())
+            ..add(PackageDetailOpened(name)),
+      child: const _PackageDetailView(),
+    );
+  }
+}
+
+class _PackageDetailView extends StatelessWidget {
+  const _PackageDetailView();
 
   @override
   Widget build(BuildContext context) {
