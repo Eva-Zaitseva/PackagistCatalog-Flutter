@@ -43,7 +43,7 @@ class PackageListScreen extends StatelessWidget {
             child: BlocBuilder<PackageListCubit, PackageListState>(
               builder: (context, state) {
                 final query = switch (state) {
-                  PackageListLoading() => '',
+                  PackageListLoading(:final query) => query,
                   PackageListLoaded(:final query) => query,
                   PackageListNotFound(:final query) => query,
                   PackageListFailure(:final query) => query,

@@ -28,7 +28,7 @@ class PackageListCubit extends Cubit<PackageListState> {
   /// нажатия «Повторить» ошибка висит до ответа и кажется, что кнопка
   /// не сработала, а каждое нажатие отправляет ещё запрос.
   Future<void> retry(String query) async {
-    emit(const PackageListLoading());
+    emit(PackageListLoading(query: query));
     await search(query);
   }
 

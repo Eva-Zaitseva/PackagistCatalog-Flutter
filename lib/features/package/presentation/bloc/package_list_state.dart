@@ -11,7 +11,11 @@ sealed class PackageListState {
 
 /// Каталог ещё не пришёл.
 class PackageListLoading extends PackageListState {
-  const PackageListLoading();
+  const PackageListLoading({this.query = ''});
+
+  /// Запрос, который загружается. Нужен, чтобы при повторе после
+  /// ошибки поле поиска не теряло введённый текст.
+  final String query;
 }
 
 /// Список на экране. Хранит всё для пагинации: есть ли следующая
