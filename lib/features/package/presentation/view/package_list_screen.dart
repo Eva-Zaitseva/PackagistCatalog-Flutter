@@ -28,9 +28,14 @@ class PackageListScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.catalog_title),
-        actions: const [
-          _ThemeMenu(),
-          _LanguageMenu(),
+        actions: [
+          IconButton(
+            onPressed: () => context.push('/favorites'),
+            tooltip: l10n.action_open_favorites,
+            icon: const Icon(Icons.star_outline),
+          ),
+          const _ThemeMenu(),
+          const _LanguageMenu(),
         ],
       ),
       body: Column(
@@ -278,9 +283,11 @@ class _PackageListView extends StatelessWidget {
           final package = packages[index];
           return PackageCard(
             package: package,
-            // Имя содержит '/', в пути оно идёт закодированным.
+            // go, а не push: в широком окне новая запись заменяет
+            // открытую справа, а не ложится поверх неё. В узком под
+            // деталью всё равно окажется список: маршрут вложенный.
             onTap: () {
-              context.push('/package/${Uri.encodeComponent(package.name)}');
+              context.go('/package/${Uri.encodeComponent(package.name)}');
             },
           );
         },
