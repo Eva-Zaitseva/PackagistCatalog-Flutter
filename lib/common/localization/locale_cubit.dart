@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../settings/settings_storage.dart';
+
 /// Язык интерфейса всего приложения.
 class LocaleState {
   const LocaleState(this.locale);
@@ -11,14 +13,25 @@ class LocaleState {
 
 /// Переключает язык подписей интерфейса (ru/en).
 ///
-/// Данные каталога не переводятся. Значение живёт только в памяти:
-/// сохранение на диск в ЛР2 запрещено.
+/// Данные каталога не переводятся. Начальное значение берётся из хранилища,
+/// каждое переключение туда записывается.
 class LocaleCubit extends Cubit<LocaleState> {
-  LocaleCubit() : super(const LocaleState(null));
+  LocaleCubit(this._settings) : super(LocaleState(_settings.locale));
 
-  void setSystem() => emit(const LocaleState(null));
+  final SettingsStorage _settings;
 
-  void setRussian() => emit(const LocaleState(Locale('ru')));
+  void setSystem() {
+    emit(const LocaleState(null));
+    _settings.setLocale(null);
+  }
 
-  void setEnglish() => emit(const LocaleState(Locale('en')));
+  void setRussian() {
+    emit(const LocaleState(Locale('ru')));
+    _settings.setLocale(const Locale('ru'));
+  }
+
+  void setEnglish() {
+    emit(const LocaleState(Locale('en')));
+    _settings.setLocale(const Locale('en'));
+  }
 }
