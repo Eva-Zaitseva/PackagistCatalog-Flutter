@@ -73,7 +73,7 @@ lib/
       dio_client.dart                Dio: адрес API, таймауты, лог в debug
       load_exception.dart            sealed LoadException и его подтипы
     navigation/app_router.dart       go_router: ShellRoute, /, /favorites,
-                                     /package/:name
+                                     /package/:vendor/:project
     theme/                           AppColors, AppTheme, ThemeCubit
     localization/                    LocaleCubit
     widgets/                         LoadErrorView, экран для неизвестных адресов

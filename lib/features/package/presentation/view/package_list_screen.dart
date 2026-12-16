@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../common/localization/locale_cubit.dart';
+import '../../../../common/navigation/app_router.dart';
 import '../../../../common/theme/theme_cubit.dart';
 import '../../../../common/widgets/load_error_view.dart';
 import '../../../../l10n/generated/app_localizations.dart';
@@ -287,7 +288,7 @@ class _PackageListView extends StatelessWidget {
             // открытую справа, а не ложится поверх неё. В узком под
             // деталью всё равно окажется список: маршрут вложенный.
             onTap: () {
-              context.go('/package/${Uri.encodeComponent(package.name)}');
+              context.go(AppRoutes.detail(package.name));
             },
           );
         },

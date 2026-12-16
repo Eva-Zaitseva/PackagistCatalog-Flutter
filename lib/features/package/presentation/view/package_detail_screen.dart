@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../common/navigation/app_router.dart';
 import '../../../../common/widgets/load_error_view.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../domain/i_package_repository.dart';
@@ -165,9 +166,7 @@ class _DetailView extends StatelessWidget {
                 isAvailable: availableDependencies.contains(entry.key),
                 isChecking: isCheckingDependencies,
                 onOpenTap: () {
-                  final path =
-                      '/package/${Uri.encodeComponent(entry.key)}';
-                  context.push(path);
+                  context.push(AppRoutes.detail(entry.key));
                 },
               ),
             ),

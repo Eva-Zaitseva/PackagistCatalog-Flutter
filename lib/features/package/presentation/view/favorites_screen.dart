@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../common/navigation/app_router.dart';
 import '../../../../common/platform/export_result.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../domain/php_package.dart';
@@ -42,9 +43,8 @@ class FavoritesScreen extends StatelessWidget {
                     package: package,
                     // go, а не push: в широком окне деталь заменяет правую
                     // панель, в узком открывается поверх.
-                    onTap: () => context.go(
-                      '/package/${Uri.encodeComponent(package.name)}',
-                    ),
+                    onTap: () =>
+                        context.go(AppRoutes.detail(package.name)),
                   );
                 },
               ),
