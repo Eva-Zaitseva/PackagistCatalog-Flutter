@@ -54,6 +54,7 @@ class PackageListCubit extends Cubit<PackageListState> {
           total: page.total,
           hasMore: page.hasMore,
           nextPage: 2,
+          fromCache: page.fromCache,
         ));
       }
     } on LoadException catch (exception) {
@@ -91,6 +92,7 @@ class PackageListCubit extends Cubit<PackageListState> {
         total: page.total,
         hasMore: page.hasMore,
         nextPage: captured.nextPage + 1,
+        fromCache: captured.fromCache || page.fromCache,
       ));
     } on LoadException {
       if (isClosed || _seq != seq) return;

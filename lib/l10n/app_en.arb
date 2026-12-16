@@ -57,5 +57,27 @@
   "language_setting": "Language",
   "language_system": "System",
   "language_russian": "Russian",
-  "language_english": "English"
+  "language_english": "English",
+  "cache_banner": "Showing saved data — no network",
+  "select_package_hint": "Select a package on the left",
+  "favorites_title": "Favorites",
+  "favorites_empty": "No favorites yet",
+  "action_open_favorites": "Favorites",
+  "action_add_favorite": "Add to favorites",
+  "action_remove_favorite": "Remove from favorites",
+  "action_export_favorites": "Export favorites",
+  "export_downloaded": "The file is being downloaded by the browser",
+  "export_saved_to": "Saved to: {path}",
+  "@export_saved_to": {
+    "placeholders": {
+      "path": { "type": "String" }
+    }
+  },
+  "export_not_supported": "File export is not supported on this platform",
+  "export_failed": "Could not save the file: {reason}",
+  "@export_failed": {
+    "placeholders": {
+      "reason": { "type": "String" }
+    }
+  }
 }

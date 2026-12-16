@@ -120,4 +120,45 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get language_english => 'Английский';
+
+  @override
+  String get cache_banner => 'Показаны сохранённые данные — сети нет';
+
+  @override
+  String get select_package_hint => 'Выберите пакет слева';
+
+  @override
+  String get favorites_title => 'Избранное';
+
+  @override
+  String get favorites_empty => 'В избранном пока пусто';
+
+  @override
+  String get action_open_favorites => 'Избранное';
+
+  @override
+  String get action_add_favorite => 'В избранное';
+
+  @override
+  String get action_remove_favorite => 'Убрать из избранного';
+
+  @override
+  String get action_export_favorites => 'Экспортировать избранное';
+
+  @override
+  String get export_downloaded => 'Файл отправлен на скачивание браузером';
+
+  @override
+  String export_saved_to(String path) {
+    return 'Файл сохранён: $path';
+  }
+
+  @override
+  String get export_not_supported =>
+      'На этой платформе экспорт файла не поддерживается';
+
+  @override
+  String export_failed(String reason) {
+    return 'Не удалось сохранить файл: $reason';
+  }
 }

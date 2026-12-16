@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'common/localization/locale_cubit.dart';
 import 'common/navigation/app_router.dart';
@@ -8,6 +9,7 @@ import 'common/settings/settings_storage.dart';
 import 'common/theme/app_theme.dart';
 import 'common/theme/theme_cubit.dart';
 import 'features/package/data/api/package_api.dart';
+import 'features/package/data/data_sources/local_package_data_source.dart';
 import 'features/package/data/data_sources/network_package_data_source.dart';
 import 'features/package/data/package_repository.dart';
 import 'features/package/domain/i_package_repository.dart';
@@ -25,6 +27,7 @@ class PackagistCatalogApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final local = LocalPackageDataSource(SharedPreferencesAsync());
     return MultiRepositoryProvider(
       providers: [
         // Dio создаётся один раз и передаётся в API-клиент через
@@ -35,6 +38,7 @@ class PackagistCatalogApp extends StatelessWidget {
             NetworkPackageDataSource(
               PackageApi(createDio()),
             ),
+            local,
           ),
         ),
       ],

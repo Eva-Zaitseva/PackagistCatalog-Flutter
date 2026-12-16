@@ -29,6 +29,7 @@ class PackageListLoaded extends PackageListState {
     required this.nextPage,
     this.isLoadingMore = false,
     this.loadMoreFailed = false,
+    this.fromCache = false,
   });
 
   /// Запрос, по которому собран список. Пустой — весь каталог.
@@ -51,9 +52,14 @@ class PackageListLoaded extends PackageListState {
   /// Оборвалась ли предыдущая догрузка.
   final bool loadMoreFailed;
 
+  /// Хотя бы одна страница прочитана из локального хранилища, потому что сети
+  /// не было. Над списком плашка.
+  final bool fromCache;
+
   PackageListLoaded copyWith({
     bool? isLoadingMore,
     bool? loadMoreFailed,
+    bool? fromCache,
   }) {
     return PackageListLoaded(
       query: query,
@@ -63,6 +69,7 @@ class PackageListLoaded extends PackageListState {
       nextPage: nextPage,
       isLoadingMore: isLoadingMore ?? this.isLoadingMore,
       loadMoreFailed: loadMoreFailed ?? this.loadMoreFailed,
+      fromCache: fromCache ?? this.fromCache,
     );
   }
 }

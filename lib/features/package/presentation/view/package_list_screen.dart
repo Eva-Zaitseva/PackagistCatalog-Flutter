@@ -11,6 +11,7 @@ import '../../../../l10n/generated/app_localizations.dart';
 import '../../domain/php_package.dart';
 import '../bloc/package_list_cubit.dart';
 import '../bloc/package_list_state.dart';
+import 'widgets/cache_banner.dart';
 import 'widgets/package_card.dart';
 
 /// Экран каталога PHP-пакетов.
@@ -51,6 +52,12 @@ class PackageListScreen extends StatelessWidget {
                 return _SearchField(query: query);
               },
             ),
+          ),
+          // Плашка видна, только когда список прочитан из хранилища.
+          BlocSelector<PackageListCubit, PackageListState, bool>(
+            selector: (state) => state is PackageListLoaded && state.fromCache,
+            builder: (context, fromCache) =>
+                fromCache ? const CacheBanner() : const SizedBox.shrink(),
           ),
           Expanded(
             child: BlocBuilder<PackageListCubit, PackageListState>(
