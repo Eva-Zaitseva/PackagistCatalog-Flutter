@@ -10,6 +10,7 @@ import '../bloc/package_detail_event.dart';
 import '../bloc/package_detail_state.dart';
 import '../utils/count_format.dart';
 import 'widgets/dependency_card.dart';
+import 'widgets/favorite_button.dart';
 
 /// Экран пакета: описание, счётчики и зависимости.
 ///
@@ -41,7 +42,20 @@ class _PackageDetailView extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.package_information)),
+      appBar: AppBar(
+        title: Text(l10n.package_information),
+        actions: [
+          // Звезда появляется, когда запись загружена: в избранное кладём
+          // запись целиком, а не только имя.
+          BlocBuilder<PackageDetailBloc, PackageDetailState>(
+            builder: (context, state) => switch (state) {
+              PackageDetailLoaded(:final package) =>
+                FavoriteButton(package: package),
+              _ => const SizedBox.shrink(),
+            },
+          ),
+        ],
+      ),
       body: BlocBuilder<PackageDetailBloc, PackageDetailState>(
         builder: (context, state) {
           return switch (state) {

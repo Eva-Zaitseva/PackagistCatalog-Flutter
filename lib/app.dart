@@ -11,8 +11,11 @@ import 'common/theme/theme_cubit.dart';
 import 'features/package/data/api/package_api.dart';
 import 'features/package/data/data_sources/local_package_data_source.dart';
 import 'features/package/data/data_sources/network_package_data_source.dart';
+import 'features/package/data/favorites_repository.dart';
 import 'features/package/data/package_repository.dart';
+import 'features/package/domain/i_favorites_repository.dart';
 import 'features/package/domain/i_package_repository.dart';
+import 'features/package/presentation/bloc/favorites_cubit.dart';
 import 'features/package/presentation/bloc/package_list_cubit.dart';
 import 'l10n/generated/app_localizations.dart';
 
@@ -27,6 +30,8 @@ class PackagistCatalogApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Один локальный датасорс на всё приложение: его делят кэш каталога,
+    // детали и избранное.
     final local = LocalPackageDataSource(SharedPreferencesAsync());
     return MultiRepositoryProvider(
       providers: [
@@ -41,6 +46,9 @@ class PackagistCatalogApp extends StatelessWidget {
             local,
           ),
         ),
+        RepositoryProvider<IFavoritesRepository>(
+          create: (_) => FavoritesRepository(local),
+        ),
       ],
       child: MultiBlocProvider(
         providers: [
@@ -49,6 +57,11 @@ class PackagistCatalogApp extends StatelessWidget {
           BlocProvider<PackageListCubit>(
             create: (context) =>
                 PackageListCubit(context.read<IPackageRepository>())..load(),
+          ),
+          // Избранное нужно и детали, и своему экрану, поэтому оно здесь.
+          BlocProvider<FavoritesCubit>(
+            create: (context) =>
+                FavoritesCubit(context.read<IFavoritesRepository>())..load(),
           ),
           BlocProvider<ThemeCubit>(create: (_) => ThemeCubit(settings)),
           BlocProvider<LocaleCubit>(create: (_) => LocaleCubit(settings)),
