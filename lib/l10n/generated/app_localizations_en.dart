@@ -120,4 +120,45 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get language_english => 'English';
+
+  @override
+  String get cache_banner => 'Showing saved data — no network';
+
+  @override
+  String get select_package_hint => 'Select a package on the left';
+
+  @override
+  String get favorites_title => 'Favorites';
+
+  @override
+  String get favorites_empty => 'No favorites yet';
+
+  @override
+  String get action_open_favorites => 'Favorites';
+
+  @override
+  String get action_add_favorite => 'Add to favorites';
+
+  @override
+  String get action_remove_favorite => 'Remove from favorites';
+
+  @override
+  String get action_export_favorites => 'Export favorites';
+
+  @override
+  String get export_downloaded => 'The file is being downloaded by the browser';
+
+  @override
+  String export_saved_to(String path) {
+    return 'Saved to: $path';
+  }
+
+  @override
+  String get export_not_supported =>
+      'File export is not supported on this platform';
+
+  @override
+  String export_failed(String reason) {
+    return 'Could not save the file: $reason';
+  }
 }

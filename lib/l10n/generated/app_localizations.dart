@@ -295,6 +295,78 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Английский'**
   String get language_english;
+
+  /// No description provided for @cache_banner.
+  ///
+  /// In ru, this message translates to:
+  /// **'Показаны сохранённые данные — сети нет'**
+  String get cache_banner;
+
+  /// No description provided for @select_package_hint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите пакет слева'**
+  String get select_package_hint;
+
+  /// No description provided for @favorites_title.
+  ///
+  /// In ru, this message translates to:
+  /// **'Избранное'**
+  String get favorites_title;
+
+  /// No description provided for @favorites_empty.
+  ///
+  /// In ru, this message translates to:
+  /// **'В избранном пока пусто'**
+  String get favorites_empty;
+
+  /// No description provided for @action_open_favorites.
+  ///
+  /// In ru, this message translates to:
+  /// **'Избранное'**
+  String get action_open_favorites;
+
+  /// No description provided for @action_add_favorite.
+  ///
+  /// In ru, this message translates to:
+  /// **'В избранное'**
+  String get action_add_favorite;
+
+  /// No description provided for @action_remove_favorite.
+  ///
+  /// In ru, this message translates to:
+  /// **'Убрать из избранного'**
+  String get action_remove_favorite;
+
+  /// No description provided for @action_export_favorites.
+  ///
+  /// In ru, this message translates to:
+  /// **'Экспортировать избранное'**
+  String get action_export_favorites;
+
+  /// No description provided for @export_downloaded.
+  ///
+  /// In ru, this message translates to:
+  /// **'Файл отправлен на скачивание браузером'**
+  String get export_downloaded;
+
+  /// No description provided for @export_saved_to.
+  ///
+  /// In ru, this message translates to:
+  /// **'Файл сохранён: {path}'**
+  String export_saved_to(String path);
+
+  /// No description provided for @export_not_supported.
+  ///
+  /// In ru, this message translates to:
+  /// **'На этой платформе экспорт файла не поддерживается'**
+  String get export_not_supported;
+
+  /// No description provided for @export_failed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось сохранить файл: {reason}'**
+  String export_failed(String reason);
 }
 
 class _AppLocalizationsDelegate

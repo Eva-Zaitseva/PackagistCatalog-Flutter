@@ -1,25 +1,38 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'common/localization/locale_cubit.dart';
 import 'common/navigation/app_router.dart';
 import 'common/network/dio_client.dart';
+import 'common/settings/settings_storage.dart';
 import 'common/theme/app_theme.dart';
 import 'common/theme/theme_cubit.dart';
 import 'features/package/data/api/package_api.dart';
+import 'features/package/data/data_sources/local_package_data_source.dart';
 import 'features/package/data/data_sources/network_package_data_source.dart';
+import 'features/package/data/favorites_repository.dart';
 import 'features/package/data/package_repository.dart';
+import 'features/package/domain/i_favorites_repository.dart';
 import 'features/package/domain/i_package_repository.dart';
+import 'features/package/presentation/bloc/favorites_cubit.dart';
 import 'features/package/presentation/bloc/package_list_cubit.dart';
 import 'l10n/generated/app_localizations.dart';
 
 /// Корень приложения: сборка цепочки данных и общие Cubit регистрируются
 /// здесь, выше MaterialApp.
+///
+/// [settings] прочитаны в `main` до первого кадра: тема и язык не мигают.
 class PackagistCatalogApp extends StatelessWidget {
-  const PackagistCatalogApp({super.key});
+  const PackagistCatalogApp({super.key, required this.settings});
+
+  final SettingsStorage settings;
 
   @override
   Widget build(BuildContext context) {
+    // Один локальный датасорс на всё приложение: его делят кэш каталога,
+    // детали и избранное.
+    final local = LocalPackageDataSource(SharedPreferencesAsync());
     return MultiRepositoryProvider(
       providers: [
         // Dio создаётся один раз и передаётся в API-клиент через
@@ -30,7 +43,11 @@ class PackagistCatalogApp extends StatelessWidget {
             NetworkPackageDataSource(
               PackageApi(createDio()),
             ),
+            local,
           ),
+        ),
+        RepositoryProvider<IFavoritesRepository>(
+          create: (_) => FavoritesRepository(local),
         ),
       ],
       child: MultiBlocProvider(
@@ -41,8 +58,13 @@ class PackagistCatalogApp extends StatelessWidget {
             create: (context) =>
                 PackageListCubit(context.read<IPackageRepository>())..load(),
           ),
-          BlocProvider<ThemeCubit>(create: (_) => ThemeCubit()),
-          BlocProvider<LocaleCubit>(create: (_) => LocaleCubit()),
+          // Избранное нужно и детали, и своему экрану, поэтому оно здесь.
+          BlocProvider<FavoritesCubit>(
+            create: (context) =>
+                FavoritesCubit(context.read<IFavoritesRepository>())..load(),
+          ),
+          BlocProvider<ThemeCubit>(create: (_) => ThemeCubit(settings)),
+          BlocProvider<LocaleCubit>(create: (_) => LocaleCubit(settings)),
         ],
         child: const _AppView(),
       ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../common/navigation/app_router.dart';
 import '../../../../common/widgets/load_error_view.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../domain/i_package_repository.dart';
@@ -10,6 +11,7 @@ import '../bloc/package_detail_event.dart';
 import '../bloc/package_detail_state.dart';
 import '../utils/count_format.dart';
 import 'widgets/dependency_card.dart';
+import 'widgets/favorite_button.dart';
 
 /// Экран пакета: описание, счётчики и зависимости.
 ///
@@ -41,7 +43,20 @@ class _PackageDetailView extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.package_information)),
+      appBar: AppBar(
+        title: Text(l10n.package_information),
+        actions: [
+          // Звезда появляется, когда запись загружена: в избранное кладём
+          // запись целиком, а не только имя.
+          BlocBuilder<PackageDetailBloc, PackageDetailState>(
+            builder: (context, state) => switch (state) {
+              PackageDetailLoaded(:final package) =>
+                FavoriteButton(package: package),
+              _ => const SizedBox.shrink(),
+            },
+          ),
+        ],
+      ),
       body: BlocBuilder<PackageDetailBloc, PackageDetailState>(
         builder: (context, state) {
           return switch (state) {
@@ -151,9 +166,7 @@ class _DetailView extends StatelessWidget {
                 isAvailable: availableDependencies.contains(entry.key),
                 isChecking: isCheckingDependencies,
                 onOpenTap: () {
-                  final path =
-                      '/package/${Uri.encodeComponent(entry.key)}';
-                  context.push(path);
+                  context.push(AppRoutes.detail(entry.key));
                 },
               ),
             ),

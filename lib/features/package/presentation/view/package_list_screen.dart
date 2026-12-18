@@ -5,12 +5,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../common/localization/locale_cubit.dart';
+import '../../../../common/navigation/app_router.dart';
 import '../../../../common/theme/theme_cubit.dart';
 import '../../../../common/widgets/load_error_view.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../domain/php_package.dart';
 import '../bloc/package_list_cubit.dart';
 import '../bloc/package_list_state.dart';
+import 'widgets/cache_banner.dart';
 import 'widgets/package_card.dart';
 
 /// Экран каталога PHP-пакетов.
@@ -27,9 +29,14 @@ class PackageListScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.catalog_title),
-        actions: const [
-          _ThemeMenu(),
-          _LanguageMenu(),
+        actions: [
+          IconButton(
+            onPressed: () => context.push(AppRoutes.favorites),
+            tooltip: l10n.action_open_favorites,
+            icon: const Icon(Icons.star_outline),
+          ),
+          const _ThemeMenu(),
+          const _LanguageMenu(),
         ],
       ),
       body: Column(
@@ -51,6 +58,12 @@ class PackageListScreen extends StatelessWidget {
                 return _SearchField(query: query);
               },
             ),
+          ),
+          // Плашка видна, только когда список прочитан из хранилища.
+          BlocSelector<PackageListCubit, PackageListState, bool>(
+            selector: (state) => state is PackageListLoaded && state.fromCache,
+            builder: (context, fromCache) =>
+                fromCache ? const CacheBanner() : const SizedBox.shrink(),
           ),
           Expanded(
             child: BlocBuilder<PackageListCubit, PackageListState>(
@@ -271,9 +284,11 @@ class _PackageListView extends StatelessWidget {
           final package = packages[index];
           return PackageCard(
             package: package,
-            // Имя содержит '/', в пути оно идёт закодированным.
+            // go, а не push: в широком окне новая запись заменяет
+            // открытую справа, а не ложится поверх неё. В узком под
+            // деталью всё равно окажется список: маршрут вложенный.
             onTap: () {
-              context.push('/package/${Uri.encodeComponent(package.name)}');
+              context.go(AppRoutes.detail(package.name));
             },
           );
         },

@@ -57,5 +57,27 @@
   "language_setting": "Язык",
   "language_system": "Системный",
   "language_russian": "Русский",
-  "language_english": "Английский"
+  "language_english": "Английский",
+  "cache_banner": "Показаны сохранённые данные — сети нет",
+  "select_package_hint": "Выберите пакет слева",
+  "favorites_title": "Избранное",
+  "favorites_empty": "В избранном пока пусто",
+  "action_open_favorites": "Избранное",
+  "action_add_favorite": "В избранное",
+  "action_remove_favorite": "Убрать из избранного",
+  "action_export_favorites": "Экспортировать избранное",
+  "export_downloaded": "Файл отправлен на скачивание браузером",
+  "export_saved_to": "Файл сохранён: {path}",
+  "@export_saved_to": {
+    "placeholders": {
+      "path": { "type": "String" }
+    }
+  },
+  "export_not_supported": "На этой платформе экспорт файла не поддерживается",
+  "export_failed": "Не удалось сохранить файл: {reason}",
+  "@export_failed": {
+    "placeholders": {
+      "reason": { "type": "String" }
+    }
+  }
 }
