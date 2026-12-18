@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../domain/php_package.dart';
+import '../../utils/count_format.dart';
 
 /// Карточка пакета в каталоге: заглушка вместо картинки,
 /// имя, описание и счётчики загрузок и звёзд.
@@ -68,7 +69,7 @@ class PackageCard extends StatelessWidget {
                         ),
                         const SizedBox(width: 4),
                         Text(
-                          package.downloads,
+                          compactCount(package.downloads),
                           style: Theme.of(context).textTheme.labelMedium,
                         ),
                         const SizedBox(width: 16),

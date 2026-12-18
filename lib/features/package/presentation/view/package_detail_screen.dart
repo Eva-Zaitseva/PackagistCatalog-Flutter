@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../common/widgets/load_error_view.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../domain/i_package_repository.dart';
 import '../bloc/package_detail_bloc.dart';
 import '../bloc/package_detail_event.dart';
 import '../bloc/package_detail_state.dart';
+import '../utils/count_format.dart';
 import 'widgets/dependency_card.dart';
 
 /// Экран пакета: описание, счётчики и зависимости.
@@ -48,9 +50,17 @@ class _PackageDetailView extends StatelessWidget {
             PackageDetailNotFound() => Center(
                 child: Text(l10n.detail_not_found),
               ),
+            PackageDetailFailure(:final name, :final exception) =>
+              LoadErrorView(
+                exception: exception,
+                onRetry: () => context
+                    .read<PackageDetailBloc>()
+                    .add(PackageDetailOpened(name)),
+              ),
             PackageDetailLoaded(
               :final package,
               :final availableDependencies,
+              :final isCheckingDependencies,
             ) =>
               _DetailView(
                 packageName: package.name,
@@ -60,6 +70,7 @@ class _PackageDetailView extends StatelessWidget {
                 stars: package.stars,
                 dependencies: package.require,
                 availableDependencies: availableDependencies,
+                isCheckingDependencies: isCheckingDependencies,
               ),
           };
         },
@@ -77,15 +88,17 @@ class _DetailView extends StatelessWidget {
     required this.stars,
     required this.dependencies,
     required this.availableDependencies,
+    required this.isCheckingDependencies,
   });
 
   final String packageName;
   final String description;
   final String version;
-  final String downloads;
+  final int downloads;
   final int stars;
   final Map<String, String> dependencies;
   final Set<String> availableDependencies;
+  final bool isCheckingDependencies;
 
   @override
   Widget build(BuildContext context) {
@@ -111,7 +124,10 @@ class _DetailView extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _FactRow(icon: Icons.tag, text: l10n.version(version)),
-                _FactRow(icon: Icons.download_outlined, text: l10n.downloads(downloads)),
+                _FactRow(
+                  icon: Icons.download_outlined,
+                  text: l10n.downloads(compactCount(downloads)),
+                ),
                 _FactRow(icon: Icons.star_border, text: l10n.stars(stars)),
               ],
             ),
@@ -133,6 +149,7 @@ class _DetailView extends StatelessWidget {
                 name: entry.key,
                 version: entry.value,
                 isAvailable: availableDependencies.contains(entry.key),
+                isChecking: isCheckingDependencies,
                 onOpenTap: () {
                   final path =
                       '/package/${Uri.encodeComponent(entry.key)}';
