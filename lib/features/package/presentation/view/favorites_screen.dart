@@ -41,10 +41,10 @@ class FavoritesScreen extends StatelessWidget {
                   final package = items[index];
                   return PackageCard(
                     package: package,
-                    // go, а не push: в широком окне деталь заменяет правую
-                    // панель, в узком открывается поверх.
+                    // push: в узком окне деталь открывается поверх избранного,
+                    // «назад» возвращает в избранное, а не в каталог.
                     onTap: () =>
-                        context.go(AppRoutes.detail(package.name)),
+                        context.push(AppRoutes.detail(package.name)),
                   );
                 },
               ),

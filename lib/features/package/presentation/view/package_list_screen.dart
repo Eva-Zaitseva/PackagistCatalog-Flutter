@@ -31,7 +31,7 @@ class PackageListScreen extends StatelessWidget {
         title: Text(l10n.catalog_title),
         actions: [
           IconButton(
-            onPressed: () => context.push('/favorites'),
+            onPressed: () => context.push(AppRoutes.favorites),
             tooltip: l10n.action_open_favorites,
             icon: const Icon(Icons.star_outline),
           ),
